@@ -193,14 +193,14 @@ async function init() {
   });
 }
 
-function showTab(tab) {
+async function showTab(tab) {
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   const navBtn = document.querySelector(`nav button[data-tab="${tab}"]`);
   if (navBtn) navBtn.classList.add('active');
   document.getElementById('tab-' + tab).classList.add('active');
   if (tab === 'manage') loadKbList();
-  if (tab === 'docs') loadTree();
+  if (tab === 'docs') await loadTree();
 }
 
 async function loadKbs() {
@@ -501,13 +501,11 @@ async function doSearch() {
     div.className = 'result';
     div.style.cursor = 'pointer';
     div.innerHTML = `<div class="result-meta"><span>${r.title || ''} › ${r.section || ''}</span><span class="score">score: ${r.score.toFixed(4)}</span></div><div class="result-text">${escapeHtml(r.text).replace(new RegExp(escapeReg(q), 'gi'), m => '<mark>'+m+'</mark>')}</div>`;
-    div.addEventListener('click', () => {
-      showTab('docs');
-      setTimeout(() => {
-        expandToPath(r.path);
-        loadFile(r.path);
-        selectFileNode(r.path);
-      }, 100);
+    div.addEventListener('click', async () => {
+      await showTab('docs');
+      expandToPath(r.path);
+      loadFile(r.path);
+      selectFileNode(r.path);
     });
     container.appendChild(div);
   });
@@ -548,13 +546,11 @@ async function doAsk() {
             const d = document.createElement('div');
             d.className = 'source-item';
             d.textContent = `【来源 ${i+1}】${s.title} > ${s.section}`;
-            d.addEventListener('click', () => {
-              showTab('docs');
-              setTimeout(() => {
-                expandToPath(s.path);
-                loadFile(s.path);
-                selectFileNode(s.path);
-              }, 100);
+            d.addEventListener('click', async () => {
+              await showTab('docs');
+              expandToPath(s.path);
+              loadFile(s.path);
+              selectFileNode(s.path);
             });
             src.appendChild(d);
           });
