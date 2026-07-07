@@ -219,12 +219,17 @@ async function loadKbs() {
     opt.textContent = kb.display_name || kb.kb_name;
     sel.appendChild(opt);
   });
-  if (!currentKb || !data.kbs.find(k => k.kb_name === currentKb)) {
+  const saved = localStorage.getItem('mindos.currentKb');
+  if (saved && data.kbs.find(k => k.kb_name === saved)) {
+    currentKb = saved;
+  } else if (!currentKb || !data.kbs.find(k => k.kb_name === currentKb)) {
     currentKb = data.kbs[0].kb_name;
   }
   sel.value = currentKb;
+  localStorage.setItem('mindos.currentKb', currentKb);
   sel.onchange = () => {
     currentKb = sel.value;
+    localStorage.setItem('mindos.currentKb', currentKb);
     clearStaleState();
     loadTree();
   };
