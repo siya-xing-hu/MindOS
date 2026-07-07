@@ -7,7 +7,7 @@ from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel
 
 from .config import SUPPORTED_EMBEDDERS, SUPPORTED_LLMS, SUPPORTED_SOURCES
-from .ingest import get_index_status, ingest_files, refresh_kb
+from .ingest import get_index_status, ingest_files, refresh_kb, rebuild_kb
 from .kb_registry import (
     create_kb,
     delete_kb,
@@ -180,6 +180,13 @@ def api_ingest(kb: str, req: IngestRequest):
 def api_refresh(kb: str):
     _ensure_kb(kb)
     return refresh_kb(kb)
+
+
+@app.post("/api/{kb}/rebuild")
+def api_rebuild(kb: str):
+    """清空该 KB 的 Milvus collection 并重新导入 workspace 下所有文件。"""
+    _ensure_kb(kb)
+    return rebuild_kb(kb)
 
 
 @app.get("/api/{kb}/search")

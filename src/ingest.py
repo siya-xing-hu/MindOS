@@ -109,3 +109,17 @@ def get_index_status(kb_name: str) -> dict:
     """返回 {path: content_hash}，前端用于实时比对三色状态。"""
     store = get_milvus(kb_name)
     return store.list_indexed()
+
+
+def rebuild_kb(kb_name: str) -> dict:
+    """清空该 KB 的 Milvus collection，重新导入 workspace 下所有 .md 文件。"""
+    cfg = get_kb(kb_name)
+    store = get_milvus(kb_name)
+    store.drop_collection()
+    # drop 后 get_milvus 缓存的 store 实例对应的 collection 已不存在，
+    # 需要清缓存让下次访问重新创建 schema。
+    from .kb_registry import _invalidate
+
+    _invalidate(kb_name)
+    files = list_files(cfg["workspace"])
+    return ingest_files(kb_name, files)

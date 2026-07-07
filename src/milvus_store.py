@@ -58,6 +58,11 @@ class MilvusStore:
                 filter=f'path == "{path}"',
             )
 
+    def drop_collection(self):
+        """删除整个 collection（用于重建知识库）。"""
+        if self.client.has_collection(self.collection):
+            self.client.drop_collection(collection_name=self.collection)
+
     def upsert_chunks(self, chunks: list[dict]):
         if not chunks:
             return
