@@ -56,7 +56,19 @@ class KBStore:
             row = cur.fetchone()
             return dict(row) if row else None
 
+    def _collection_exists(self, collection: str, exclude_kb_name: Optional[str] = None) -> bool:
+        with self._lock:
+            sql = "SELECT 1 FROM kb_config WHERE collection = ?"
+            params: list = [collection]
+            if exclude_kb_name:
+                sql += " AND kb_name != ?"
+                params.append(exclude_kb_name)
+            cur = self.conn.execute(sql, params)
+            return cur.fetchone() is not None
+
     def create_kb(self, kb: dict) -> dict:
+        if self._collection_exists(kb["collection"]):
+            raise ValueError(f"collection '{kb['collection']}' is already used by another KB")
         now = time.time()
         with self._lock:
             self.conn.execute(
@@ -85,6 +97,12 @@ class KBStore:
         if not existing:
             return None
         merged = {**existing, **kb, "updated_at": time.time()}
+        if "collection" in kb and self._collection_exists(
+            merged["collection"], exclude_kb_name=kb_name
+        ):
+            raise ValueError(
+                f"collection '{merged['collection']}' is already used by another KB"
+            )
         with self._lock:
             self.conn.execute(
                 """
