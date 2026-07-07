@@ -22,6 +22,7 @@ CHUNK_SIZE = int(os.environ.get("MINDOS_CHUNK_SIZE", "1500"))
 CHUNK_OVERLAP = int(os.environ.get("MINDOS_CHUNK_OVERLAP", "0"))
 SEARCH_TOP_K = int(os.environ.get("MINDOS_SEARCH_TOP_K", "10"))
 RAG_TOP_K = int(os.environ.get("MINDOS_RAG_TOP_K", "5"))
+RAG_SCORE_THRESHOLD = float(os.environ.get("MINDOS_RAG_SCORE_THRESHOLD", "0.5"))
 
 SUPPORTED_SOURCES = ["file"]
 SUPPORTED_EMBEDDERS = ["omlx"]
